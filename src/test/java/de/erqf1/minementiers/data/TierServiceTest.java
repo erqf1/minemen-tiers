@@ -61,8 +61,9 @@ class TierServiceTest {
         PlayerStats stats = service.get(id, "Bob", Section.MODERN);
         assertNotNull(stats);
         assertEquals("HT3", stats.overall().tier());
-        // a different section is a separate lookup
-        assertNull(service.get(id, "Bob", Section.CLASSIC));
+        assertEquals(0, service.queued(), "cached, no new lookup");
+        // a different player is a separate lookup
+        assertNull(service.get(uuid(99), "Bob", Section.MODERN));
         assertEquals(1, service.queued());
     }
 

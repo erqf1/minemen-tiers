@@ -9,8 +9,7 @@ A Fabric client mod for Minecraft 1.21.11 that shows a player's [Minemen Club](h
 
 - **Name tag and tab list.** `Steve ✦ HT3`: the tier sits after the name above the player's head and in the player list (Tab), in the colour Minemen Club uses for it.
 - **One key to switch the mode.** `F4` cycles through the modes, the action bar tells you which one is active. Rebind it under *Options → Controls → Key Binds → Minemen Tiers*; there is also an (unbound) key for the previous mode.
-- **Modern modes with tiers** (HT/MT/LT 1–5): Overall, Sword, Mace, Crystal, Spear Mace, Diamond SMP, SMP, UHC, Cart, Netherite Potion, Diamond Potion, Axe, Shieldless UHC.
-- **Classic 1.8 modes** (NoDebuff, Sumo, BuildUHC, Boxing, Bridge, Bed Fight, Fireball Fight, Battle Rush, Classic, Final UHC, Pearl Fight, Sky Wars, Archer): Minemen Club has no tiers for these, so the mod shows the ranked ELO instead.
+- **Modern Practice (1.21) tiers** from the Season 1 ranked system, LT5 (lowest) up to HT1 (highest), for Overall, Sword, Mace, Crystal, Spear Mace, Diamond SMP, SMP, UHC, Cart, Netherite Potion, Diamond Potion, Axe and Shieldless UHC. Classic 1.8 practice is left out: it has no tiers.
 - **No lag.** Lookups run in the background and are cached per player UUID. Nothing ever waits on the network while the game renders.
 - **Gentle on the website.** One request at a time, at most one every 0.75 s, only for players you actually see, and only on servers whose address contains `minemen`. Results are kept for 15 minutes, unknown players for an hour. When the site answers with "too many requests", the mod pauses for a minute.
 
@@ -34,12 +33,11 @@ Icons are drawn from the game's own item textures, so they follow your resource 
 | `showInNametag` | `true` | Tier above the head |
 | `showInTabList` | `true` | Tier in the player list |
 | `prefix` | `false` | Put the tier in front of the name instead of after it |
-| `includeClassic` | `true` | Include the 1.8 modes (ELO) in the F4 cycle |
 | `mode` | `overall` | Mode currently shown (changed by the hotkey) |
 
 ## Where the data comes from
 
-Minemen Club has no public API for tiers. The mod reads the public player pages, `https://minemen.club/player/<name>/practice/modern` and `/classic`, the same pages you see in the browser (allowed by the site's `robots.txt`). Requests carry the user agent `MinemenTiers-Mod/1.0`. If Minemen Club changes the page layout, the mod shows nothing instead of breaking. This is an unofficial mod and not affiliated with Minemen Club.
+Minemen Club has no public API for tiers. The mod reads the public player page `https://minemen.club/player/<name>/practice/modern`, the same page you see in the browser (allowed by the site's `robots.txt`). Requests carry the user agent `MinemenTiers-Mod/1.1`. If Minemen Club changes the page layout, the mod shows nothing instead of breaking. This is an unofficial mod and not affiliated with Minemen Club.
 
 ## Build
 

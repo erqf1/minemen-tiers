@@ -20,7 +20,7 @@ class PlayerPageParserTest {
     @Test
     void parsesModernKitsWithTiersAndColours() throws IOException {
         PlayerStats stats = PlayerPageParser.parse(fixture("modern.html"));
-        assertEquals(5, stats.kits().size());
+        assertEquals(7, stats.kits().size());
 
         KitStat cart = stats.bySlug().get("xbowcart");
         assertEquals("Cart", cart.name());
@@ -58,19 +58,28 @@ class PlayerPageParserTest {
         assertEquals("HT3", stats.find(GameMode.byId("cart")).tier());
         // slug on the page is unknown, the netherite_sword icon identifies it
         assertEquals("HT4", stats.find(GameMode.byId("netherite_potion")).tier());
-        assertNull(stats.find(GameMode.byId("crystal")));
+        assertNull(stats.find(GameMode.byId("smp")));
     }
 
     @Test
-    void parsesClassicElo() throws IOException {
-        PlayerStats stats = PlayerPageParser.parse(fixture("classic.html"));
-        assertEquals(2, stats.kits().size());
-        KitStat nodebuff = stats.find(GameMode.byId("nodebuff"));
-        assertEquals(1307, nodebuff.rating());
-        assertFalse(nodebuff.hasTier());
-        assertFalse(stats.find(GameMode.byId("sumo")).hasRating());
-        assertEquals(3211, stats.overall().rating());
-        assertNull(stats.overall().tier());
+    void parsesWholeSeasonOneRangeFromLt5ToHt1() throws IOException {
+        PlayerStats stats = PlayerPageParser.parse(fixture("modern.html"));
+        KitStat crystal = stats.find(GameMode.byId("crystal"));
+        assertEquals("HT1", crystal.tier());
+        assertEquals(0xFFD65A, crystal.tierColor());
+        assertEquals("LT5", stats.find(GameMode.byId("uhc")).tier());
+    }
+
+    @Test
+    void acceptsEveryTierShapeAndRejectsOtherText() {
+        for (String tier : new String[]{"HT1", "MT1", "LT1", "HT2", "MT3", "LT4", "HT5", "MT5", "LT5", "HT6", "LT10"}) {
+            String html = "<a class=\"practice-kit-card\" href=\"/player/X/practice/modern/sword\"><h3>Sword</h3>"
+                    + "<span class=\"practice-ranked-title\" style=\"color: #123456\"><i class=\"fas fa-gem\"></i><span>" + tier + "</span></span></a>";
+            assertEquals(tier, PlayerPageParser.parse(html).kits().get(0).tier(), tier);
+        }
+        String unranked = "<a class=\"practice-kit-card\" href=\"/player/X/practice/modern/sword\"><h3>Sword</h3>"
+                + "<span class=\"practice-ranked-title\"><span>Unranked</span></span></a>";
+        assertNull(PlayerPageParser.parse(unranked).kits().get(0).tier());
     }
 
     @Test

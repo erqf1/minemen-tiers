@@ -3,7 +3,6 @@ package de.erqf1.minementiers;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import de.erqf1.minementiers.data.GameMode;
-import de.erqf1.minementiers.data.Section;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -12,7 +11,6 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
 /** Settings in {@code config/minemen-tiers.json}. */
@@ -28,8 +26,6 @@ public final class ModConfig {
     public boolean showInTabList = true;
     /** Put the tier in front of the name instead of after it. */
     public boolean prefix = false;
-    /** Include the 1.8 classic modes (ELO only) in the hotkey cycle. */
-    public boolean includeClassic = true;
     /** Id of the mode currently shown, see {@link GameMode#ALL}. */
     public String mode = "overall";
 
@@ -71,13 +67,7 @@ public final class ModConfig {
     }
 
     public List<GameMode> cycle() {
-        List<GameMode> modes = new ArrayList<>();
-        for (GameMode m : GameMode.ALL) {
-            if (includeClassic || m.section() != Section.CLASSIC) {
-                modes.add(m);
-            }
-        }
-        return modes;
+        return GameMode.ALL;
     }
 
     public GameMode currentMode() {

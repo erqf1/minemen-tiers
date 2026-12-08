@@ -90,18 +90,11 @@ public final class TierDisplay {
         if (kit == null) {
             return null;
         }
-        String text;
-        int color;
-        if (kit.hasTier()) {
-            text = kit.tier();
-            color = kit.tierColor() >= 0 ? kit.tierColor() : defaultTierColor(kit.tier());
-        } else if (mode.section() == Section.CLASSIC && kit.hasRating()) {
-            text = Integer.toString(kit.rating());
-            color = 0xAAAAAA;
-        } else {
+        if (!kit.hasTier()) {
             return null;
         }
-        return withIcon(mode, Component.literal(" " + text).withStyle(PLAIN.withColor(color)));
+        int color = kit.tierColor() >= 0 ? kit.tierColor() : defaultTierColor(kit.tier());
+        return withIcon(mode, Component.literal(" " + kit.tier()).withStyle(PLAIN.withColor(color)));
     }
 
     /**
@@ -122,7 +115,7 @@ public final class TierDisplay {
         return Component.literal(String.valueOf(mode.glyph())).withStyle(PLAIN.withColor(0xFFFFFF).withFont(ICON_FONT));
     }
 
-    /** Fallback colours when the site sends none: warm for high tiers, cool for low ones. */
+    /** Fallback colours when the site sends none, like the site: 1 gold, 2 silver, 3 bronze, 4 blue, 5 grey. */
     static int defaultTierColor(String tier) {
         if (tier == null || tier.length() < 3) {
             return 0xFFFFFF;

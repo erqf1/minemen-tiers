@@ -25,7 +25,7 @@ public final class PlayerPageParser {
     private static final Pattern GLOBAL_CARD = Pattern.compile(
             "class=\"practice-global-card\"(.*?)</div>", Pattern.DOTALL);
     private static final Pattern GLOBAL_RATING = Pattern.compile("<strong>\\s*([0-9][0-9,.]*)\\s*</strong>");
-    private static final Pattern TIER_TEXT = Pattern.compile("^[HML]T[1-5]$");
+    private static final Pattern TIER_TEXT = Pattern.compile("^[HML]T[1-9][0-9]?$");
 
     private PlayerPageParser() {
     }

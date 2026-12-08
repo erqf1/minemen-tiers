@@ -31,7 +31,6 @@ public class MinemenTiersClientGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         ModConfig config = MinemenTiersClient.config();
         config.onlyOnMinemen = false; // singleplayer is not Minemen Club
-        config.includeClassic = true;
         config.mode = "overall";
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {

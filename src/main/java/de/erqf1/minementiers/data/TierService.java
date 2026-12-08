@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
 public final class TierService {
 
     public static final String BASE_URL = "https://minemen.club/player/";
-    public static final String USER_AGENT = "MinemenTiers-Mod/1.0 (Fabric client mod; +https://github.com/erqf1/minemen-tiers)";
+    public static final String USER_AGENT = "MinemenTiers-Mod/1.1 (Fabric client mod; +https://github.com/erqf1/minemen-tiers)";
 
     static final long TTL_OK_MS = TimeUnit.MINUTES.toMillis(15);
     static final long TTL_NOT_FOUND_MS = TimeUnit.MINUTES.toMillis(60);

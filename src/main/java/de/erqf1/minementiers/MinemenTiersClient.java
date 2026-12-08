@@ -2,7 +2,6 @@ package de.erqf1.minementiers;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import de.erqf1.minementiers.data.GameMode;
-import de.erqf1.minementiers.data.Section;
 import de.erqf1.minementiers.data.TierService;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -58,9 +57,6 @@ public final class MinemenTiersClient implements ClientModInitializer {
         }
         MutableComponent message = Component.translatable("minemen-tiers.mode",
                 TierDisplay.withIcon(mode, Component.literal(" " + mode.label())));
-        if (mode.section() == Section.CLASSIC) {
-            message.append(Component.translatable("minemen-tiers.mode.classic").withStyle(ChatFormatting.GRAY));
-        }
         if (!TierDisplay.isActive(config)) {
             message.append(Component.translatable("minemen-tiers.inactive").withStyle(ChatFormatting.GRAY));
         }
