@@ -101,7 +101,15 @@ public final class TierDisplay {
         } else {
             return null;
         }
-        return icon(mode).append(Component.literal(" " + text).withStyle(PLAIN.withColor(color)));
+        return withIcon(mode, Component.literal(" " + text).withStyle(PLAIN.withColor(color)));
+    }
+
+    /**
+     * Icon followed by {@code text}. Both are siblings under an empty parent: appending the text to the
+     * icon itself would make it inherit the icon font and render as boxes.
+     */
+    public static MutableComponent withIcon(GameMode mode, Component text) {
+        return Component.empty().append(icon(mode)).append(text);
     }
 
     private static PlayerStats cachedStats(TierService service, UUID uuid, Section section) {

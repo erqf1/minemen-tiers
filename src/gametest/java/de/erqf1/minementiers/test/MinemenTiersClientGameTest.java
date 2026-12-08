@@ -2,6 +2,7 @@ package de.erqf1.minementiers.test;
 
 import de.erqf1.minementiers.MinemenTiersClient;
 import de.erqf1.minementiers.ModConfig;
+import de.erqf1.minementiers.TierDisplay;
 import de.erqf1.minementiers.data.GameMode;
 import de.erqf1.minementiers.data.KitStat;
 import de.erqf1.minementiers.data.PlayerStats;
@@ -13,14 +14,16 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
  * Starts the real client (in CI under a virtual display), joins a singleplayer world and checks that
- * the tab list and the name tag carry the tier, and that F4 switches the mode.
+ * the tab list and the name tag carry the tier in the right fonts, and that F4 switches the mode.
  */
 public class MinemenTiersClientGameTest implements FabricClientGameTest {
 
@@ -39,42 +42,70 @@ public class MinemenTiersClientGameTest implements FabricClientGameTest {
                     new KitStat(GameMode.OVERALL_SLUG, "Overall", null, "HT3", 0xF2A65E, 2054),
                     List.of(new KitStat("sword", "Sword", "diamond_sword", "LT2", 0xC4D3E8, 1800))));
 
-            String tab = context.computeOnClient(mc -> tabName(mc, self));
-            require(tab.contains("HT3"), "tab list shows overall tier, got: " + tab);
-            require(tab.indexOf(GameMode.byId("overall").glyph()) >= 0, "tab list shows the mode icon");
+            Component tab = context.computeOnClient(mc -> tabName(mc, self));
+            require(tab.getString().contains("HT3"), "tab list shows overall tier, got: " + tab.getString());
+            requireFonts(tab, "HT3", GameMode.byId("overall"));
 
-            String tag = context.computeOnClient(mc -> nameTag(mc));
-            require(tag.contains("HT3"), "name tag shows overall tier, got: " + tag);
+            Component tag = context.computeOnClient(MinemenTiersClientGameTest::nameTag);
+            require(tag.getString().contains("HT3"), "name tag shows overall tier, got: " + tag.getString());
+            requireFonts(tag, "HT3", GameMode.byId("overall"));
 
-            context.getInput().pressKey(GLFW.GLFW_KEY_F4);
-            context.waitTicks(2);
-            require("sword".equals(config.mode), "F4 switches to the next mode, now: " + config.mode);
-            tab = context.computeOnClient(mc -> tabName(mc, self));
-            require(tab.contains("LT2") && !tab.contains("HT3"), "tab list follows the mode, got: " + tab);
-
-            // Show the tab list and keep a screenshot as a CI artifact.
+            // Singleplayer hides the tab list unless an objective is shown in it.
+            singleplayer.getServer().runCommand("scoreboard objectives add mt dummy");
+            singleplayer.getServer().runCommand("scoreboard objectives setdisplay list mt");
+            context.waitTicks(5);
             context.getInput().holdKey(GLFW.GLFW_KEY_TAB);
             context.waitTicks(5);
             context.takeScreenshot("minemen-tiers-tablist");
             context.getInput().releaseKey(GLFW.GLFW_KEY_TAB);
 
+            context.getInput().pressKey(GLFW.GLFW_KEY_F4);
+            context.waitTicks(2);
+            require("sword".equals(config.mode), "F4 switches to the next mode, now: " + config.mode);
+            tab = context.computeOnClient(mc -> tabName(mc, self));
+            require(tab.getString().contains("LT2") && !tab.getString().contains("HT3"),
+                    "tab list follows the mode, got: " + tab.getString());
+            requireFonts(tab, "LT2", GameMode.byId("sword"));
+            context.takeScreenshot("minemen-tiers-actionbar");
+
             config.mode = "crystal";
             tab = context.computeOnClient(mc -> tabName(mc, self));
-            require(!tab.contains("LT2") && !tab.contains("HT3"), "no badge without a tier, got: " + tab);
+            require(!tab.getString().contains("LT2") && !tab.getString().contains("HT3"),
+                    "no badge without a tier, got: " + tab.getString());
         }
     }
 
-    private static String tabName(Minecraft mc, UUID id) {
+    private static Component tabName(Minecraft mc, UUID id) {
         PlayerInfo info = mc.getConnection().getPlayerInfo(id);
         require(info != null, "own player info is in the tab list");
-        return mc.gui.getTabList().getNameForDisplay(info).getString();
+        return mc.gui.getTabList().getNameForDisplay(info);
     }
 
-    @SuppressWarnings("unchecked")
-    private static String nameTag(Minecraft mc) {
+    private static Component nameTag(Minecraft mc) {
         var renderer = mc.getEntityRenderDispatcher().getRenderer(mc.player);
         Component tag = ((EntityRendererInvoker) renderer).minemenTiersTest$getNameTag(mc.player);
-        return tag == null ? "" : tag.getString();
+        return tag == null ? Component.empty() : tag;
+    }
+
+    /** The glyph must use the icon font, the tier text and the name must not. */
+    private static void requireFonts(Component component, String tier, GameMode mode) {
+        String glyph = String.valueOf(mode.glyph());
+        boolean[] seen = new boolean[2];
+        component.visit((style, text) -> {
+            boolean iconFont = TierDisplay.ICON_FONT.equals(style.getFont());
+            if (text.contains(glyph)) {
+                require(iconFont, "glyph uses the icon font");
+                require(text.equals(glyph), "nothing else shares the glyph's segment: '" + text + "'");
+                seen[0] = true;
+            } else if (!text.isEmpty()) {
+                require(!iconFont, "'" + text + "' must not use the icon font");
+                if (text.contains(tier)) {
+                    seen[1] = true;
+                }
+            }
+            return Optional.empty();
+        }, Style.EMPTY);
+        require(seen[0] && seen[1], "icon and tier both present in " + component.getString());
     }
 
     private static void require(boolean ok, String message) {

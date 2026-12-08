@@ -56,7 +56,8 @@ public final class MinemenTiersClient implements ClientModInitializer {
         if (client.gui == null) {
             return;
         }
-        MutableComponent message = Component.translatable("minemen-tiers.mode", TierDisplay.icon(mode).append(" " + mode.label()));
+        MutableComponent message = Component.translatable("minemen-tiers.mode",
+                TierDisplay.withIcon(mode, Component.literal(" " + mode.label())));
         if (mode.section() == Section.CLASSIC) {
             message.append(Component.translatable("minemen-tiers.mode.classic").withStyle(ChatFormatting.GRAY));
         }
