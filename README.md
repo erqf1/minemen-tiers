@@ -2,6 +2,11 @@
 
 A Fabric client mod for Minecraft 1.21.11 that shows a player's [Minemen Club](https://minemen.club) PvP tier next to their name, with a small icon for the game mode the tier belongs to.
 
+![Tab list entry with the overall tier](docs/tablist.png)
+![Action bar after pressing F4](docs/hotkey.png)
+
+*Screenshots from the automated client test (singleplayer, test data).*
+
 - **Name tag and tab list.** `Steve ✦ HT3`: the tier sits after the name above the player's head and in the player list (Tab), in the colour Minemen Club uses for it.
 - **One key to switch the mode.** `F4` cycles through the modes, the action bar tells you which one is active. Rebind it under *Options → Controls → Key Binds → Minemen Tiers*; there is also an (unbound) key for the previous mode.
 - **Modern modes with tiers** (HT/MT/LT 1–5): Overall, Sword, Mace, Crystal, Spear Mace, Diamond SMP, SMP, UHC, Cart, Netherite Potion, Diamond Potion, Axe, Shieldless UHC.
