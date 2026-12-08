@@ -51,17 +51,19 @@ public final class TierDisplay {
         if (name == null || profile == null || config == null || service == null) {
             return name;
         }
-        if (nametag ? !config.showInNametag : !config.showInTabList) {
+        Diagnostics.Place place = nametag ? Diagnostics.Place.NAMETAG : Diagnostics.Place.TAB;
+        GameMode mode = config.currentMode();
+        if ((nametag ? !config.showInNametag : !config.showInTabList) || mode == null) {
+            Diagnostics.count(place, Diagnostics.Outcome.OFF);
             return name;
         }
         if (!isActive(config)) {
+            Diagnostics.count(place, Diagnostics.Outcome.WRONG_SERVER);
             return name;
         }
-        GameMode mode = config.currentMode();
-        if (mode == null) {
-            return name;
-        }
-        Component badge = badge(service, profile.id(), profile.name(), mode);
+        Diagnostics.Outcome[] outcome = {Diagnostics.Outcome.SHOWN};
+        Component badge = badge(service, profile.id(), profile.name(), mode, outcome);
+        Diagnostics.count(place, outcome[0]);
         if (badge == null) {
             return name;
         }
@@ -74,27 +76,50 @@ public final class TierDisplay {
         return out;
     }
 
-    static Component badge(TierService service, UUID uuid, String name, GameMode mode) {
-        if (uuid == null) {
+    static Component badge(TierService service, UUID uuid, String name, GameMode mode, Diagnostics.Outcome[] outcome) {
+        if (uuid == null || name == null || !TierService.isValidName(name)) {
+            outcome[0] = Diagnostics.Outcome.BAD_NAME;
             return null;
         }
         // Only online-mode (version 4) UUIDs are real accounts; NPCs and offline players are never looked up,
         // but a cached entry (for example from a test) is still shown.
-        PlayerStats stats = uuid.version() == 4
-                ? service.get(uuid, name, mode.section())
-                : cachedStats(service, uuid, mode.section());
+        PlayerStats stats;
+        if (uuid.version() == 4) {
+            stats = service.get(uuid, name, mode.section());
+        } else {
+            stats = cachedStats(service, uuid, mode.section());
+            if (stats == null) {
+                Diagnostics.skipped(name, uuid);
+                outcome[0] = Diagnostics.Outcome.NOT_REAL_PLAYER;
+                return null;
+            }
+        }
         if (stats == null) {
+            TierService.Entry entry = service.entry(uuid, mode.section());
+            outcome[0] = entry == null || entry.state() == TierService.State.LOADING
+                    ? Diagnostics.Outcome.WAITING : Diagnostics.Outcome.NO_PAGE;
             return null;
         }
         KitStat kit = stats.find(mode);
-        if (kit == null) {
+        if (kit == null || !kit.hasTier()) {
+            outcome[0] = stats.isEmpty() ? Diagnostics.Outcome.NO_PAGE : Diagnostics.Outcome.NO_TIER;
             return null;
         }
-        if (!kit.hasTier()) {
-            return null;
+        // In "Best" the icon tells which kit the tier comes from.
+        GameMode iconMode = mode;
+        if (mode.isBest()) {
+            GameMode kitMode = GameMode.forKit(stats, kit);
+            if (kitMode != null) {
+                iconMode = kitMode;
+            }
         }
+        return tierText(iconMode, kit);
+    }
+
+    /** "[icon] HT3" in the site's colour for that tier. */
+    public static MutableComponent tierText(GameMode iconMode, KitStat kit) {
         int color = kit.tierColor() >= 0 ? kit.tierColor() : defaultTierColor(kit.tier());
-        return withIcon(mode, Component.literal(" " + kit.tier()).withStyle(PLAIN.withColor(color)));
+        return withIcon(iconMode, Component.literal(" " + kit.tier()).withStyle(PLAIN.withColor(color)));
     }
 
     /**

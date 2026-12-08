@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import de.erqf1.minementiers.data.GameMode;
 import de.erqf1.minementiers.data.TierService;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -26,6 +27,7 @@ public final class MinemenTiersClient implements ClientModInitializer {
     private static TierService service;
     private static KeyMapping nextModeKey;
     private static KeyMapping previousModeKey;
+    private static int ticks;
 
     @Override
     public void onInitializeClient() {
@@ -38,7 +40,14 @@ public final class MinemenTiersClient implements ClientModInitializer {
         previousModeKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.minemen-tiers.previous_mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> TiersCommand.register(dispatcher));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            TiersCommand.tick(client);
+            if (++ticks % 1200 == 0 && TierDisplay.isActive(config) && Diagnostics.anyActivity()) {
+                // Once a minute while on Minemen: enough in latest.log to see why nothing shows.
+                LOG.info("Status: mode {}; lookups {}; {}", config.mode, service.stats(), String.join("; ", Diagnostics.summary()));
+            }
             while (nextModeKey.consumeClick()) {
                 switchMode(client, 1);
             }

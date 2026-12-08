@@ -23,10 +23,28 @@ public record PlayerStats(KitStat overall, List<KitStat> kits) {
         return kits.stream().collect(Collectors.toMap(KitStat::slug, Function.identity(), (a, b) -> a));
     }
 
+    /** The kit with the highest tier; on equal tiers the higher rating wins. {@code null} without any tier. */
+    public KitStat best() {
+        KitStat best = null;
+        for (KitStat kit : kits) {
+            if (!kit.hasTier()) {
+                continue;
+            }
+            if (best == null || kit.tierRank() < best.tierRank()
+                    || (kit.tierRank() == best.tierRank() && kit.rating() > best.rating())) {
+                best = kit;
+            }
+        }
+        return best;
+    }
+
     /** Finds the card for a mode: by slug first, then by icon, because the site has no stable ids. */
     public KitStat find(GameMode mode) {
         if (mode.isOverall()) {
             return overall;
+        }
+        if (mode.isBest()) {
+            return best();
         }
         for (KitStat kit : kits) {
             if (mode.slugs().contains(kit.slug())) {

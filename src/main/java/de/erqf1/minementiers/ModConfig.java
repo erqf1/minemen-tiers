@@ -27,7 +27,11 @@ public final class ModConfig {
     /** Put the tier in front of the name instead of after it. */
     public boolean prefix = false;
     /** Id of the mode currently shown, see {@link GameMode#ALL}. */
-    public String mode = "overall";
+    public String mode = "best";
+    /** Settings format; 0 for files written before 1.2. */
+    public int configVersion = 0;
+
+    private static final int CURRENT_VERSION = 2;
 
     private transient Path file;
 
@@ -45,8 +49,13 @@ public final class ModConfig {
             config = new ModConfig();
         }
         config.file = file;
+        if (config.configVersion < CURRENT_VERSION) {
+            // 1.2 adds "Best"; most players have a tier in only one or two kits, so start there.
+            config.mode = "best";
+            config.configVersion = CURRENT_VERSION;
+        }
         if (config.currentMode() == null) {
-            config.mode = "overall";
+            config.mode = "best";
         }
         config.save();
         return config;

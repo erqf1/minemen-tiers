@@ -26,7 +26,7 @@ class GameModeTest {
             assertTrue(ids.add(mode.id()), "duplicate id " + mode.id());
             assertTrue(glyphs.add(mode.glyph()), "duplicate glyph for " + mode.id());
         }
-        assertEquals("overall", GameMode.ALL.get(0).id(), "default mode comes first");
+        assertEquals("best", GameMode.ALL.get(0).id(), "default mode comes first");
     }
 
     @Test

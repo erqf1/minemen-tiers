@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
 public final class TierService {
 
     public static final String BASE_URL = "https://minemen.club/player/";
-    public static final String USER_AGENT = "MinemenTiers-Mod/1.1 (Fabric client mod; +https://github.com/erqf1/minemen-tiers)";
+    public static final String USER_AGENT = "MinemenTiers-Mod/1.2 (Fabric client mod; +https://github.com/erqf1/minemen-tiers)";
 
     static final long TTL_OK_MS = TimeUnit.MINUTES.toMillis(15);
     static final long TTL_NOT_FOUND_MS = TimeUnit.MINUTES.toMillis(60);
@@ -73,6 +73,10 @@ public final class TierService {
     private final LinkedHashMap<Key, Pending> queue = new LinkedHashMap<>();
     private final AtomicInteger inFlight = new AtomicInteger();
     private final AtomicInteger requestsSent = new AtomicInteger();
+    private final AtomicInteger okCount = new AtomicInteger();
+    private final AtomicInteger notFoundCount = new AtomicInteger();
+    private final AtomicInteger errorCount = new AtomicInteger();
+    private volatile String lastError;
     private volatile long nextAllowedAt;
     private ScheduledExecutorService scheduler;
 
@@ -129,8 +133,12 @@ public final class TierService {
      * Returns the cached stats or {@code null}. On a miss or an expired entry the player is queued.
      * Safe to call every frame from the render thread.
      */
+    public static boolean isValidName(String name) {
+        return name != null && VALID_NAME.matcher(name).matches();
+    }
+
     public PlayerStats get(UUID uuid, String name, Section section) {
-        if (uuid == null || name == null || !VALID_NAME.matcher(name).matches()) {
+        if (uuid == null || !isValidName(name)) {
             return null;
         }
         Key key = new Key(uuid, section);
@@ -156,6 +164,14 @@ public final class TierService {
 
     public int requestsSent() {
         return requestsSent.get();
+    }
+
+    /** "sent 40, ok 38, not found 1, failed 1 (last: HTTP 403)" */
+    public String stats() {
+        String s = "sent " + requestsSent.get() + ", ok " + okCount.get() + ", not on Minemen " + notFoundCount.get()
+                + ", failed " + errorCount.get() + ", queued " + queued();
+        String err = lastError;
+        return err == null ? s : s + " (last failure: " + err + ")";
     }
 
     public int queued() {
@@ -228,6 +244,12 @@ public final class TierService {
         PlayerStats stale = old == null ? null : old.stats();
         Entry result;
         if (error != null || response == null) {
+            errorCount.incrementAndGet();
+            Throwable cause = error;
+            while (cause != null && cause.getCause() != null && cause != cause.getCause()) {
+                cause = cause.getCause();
+            }
+            lastError = cause == null ? "no response" : cause.getClass().getSimpleName() + ": " + cause.getMessage();
             result = new Entry(State.ERROR, stale, now + TTL_ERROR_MS);
         } else if (response.status() == 200) {
             PlayerStats stats;
@@ -236,10 +258,14 @@ public final class TierService {
             } catch (RuntimeException e) {
                 stats = PlayerStats.EMPTY;
             }
+            okCount.incrementAndGet();
             result = new Entry(State.OK, stats, now + TTL_OK_MS);
         } else if (response.status() == 404) {
+            notFoundCount.incrementAndGet();
             result = new Entry(State.NOT_FOUND, PlayerStats.EMPTY, now + TTL_NOT_FOUND_MS);
         } else {
+            errorCount.incrementAndGet();
+            lastError = "HTTP " + response.status();
             if (response.status() == 429 || response.status() == 503) {
                 nextAllowedAt = Math.max(nextAllowedAt, now + BACKOFF_429_MS);
             }

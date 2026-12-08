@@ -19,4 +19,26 @@ public record KitStat(String slug, String name, String iconItem, String tier, in
     public boolean hasRating() {
         return rating >= 0;
     }
+
+    /**
+     * Sort key for tiers, lower is better: HT1 &lt; MT1 &lt; LT1 &lt; HT2 &lt; ... &lt; LT5.
+     * {@link Integer#MAX_VALUE} when there is no tier.
+     */
+    public int tierRank() {
+        if (!hasTier() || tier.length() < 3) {
+            return Integer.MAX_VALUE;
+        }
+        int level;
+        try {
+            level = Integer.parseInt(tier.substring(2));
+        } catch (NumberFormatException e) {
+            return Integer.MAX_VALUE;
+        }
+        int sub = switch (tier.charAt(0)) {
+            case 'H' -> 0;
+            case 'M' -> 1;
+            default -> 2;
+        };
+        return level * 3 + sub;
+    }
 }

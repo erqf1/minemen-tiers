@@ -8,6 +8,9 @@ import de.erqf1.minementiers.data.KitStat;
 import de.erqf1.minementiers.data.PlayerStats;
 import de.erqf1.minementiers.data.Section;
 import de.erqf1.minementiers.test.mixin.EntityRendererInvoker;
+import de.erqf1.minementiers.Diagnostics;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -66,6 +69,24 @@ public class MinemenTiersClientGameTest implements FabricClientGameTest {
                     "tab list follows the mode, got: " + tab.getString());
             requireFonts(tab, "LT2", GameMode.byId("sword"));
             context.takeScreenshot("minemen-tiers-actionbar");
+
+            // "Best": highest kit tier (LT2 in Sword, overall is not a kit) with the Sword icon.
+            config.mode = "best";
+            tab = context.computeOnClient(mc -> tabName(mc, self));
+            require(tab.getString().contains("LT2"), "best shows the best kit tier, got: " + tab.getString());
+            requireFonts(tab, "LT2", GameMode.byId("sword"));
+            context.takeScreenshot("minemen-tiers-best");
+
+            // The status command runs and the diagnostics saw the shown badges.
+            context.runOnClient(mc -> {
+                try {
+                    ClientCommandManager.getActiveDispatcher().execute("minemen-tiers",
+                            (FabricClientCommandSource) mc.getConnection().getSuggestionsProvider());
+                } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+                    throw new AssertionError("/minemen-tiers failed", e);
+                }
+            });
+            require(String.join(" ", Diagnostics.summary()).contains("shown"), "diagnostics count shown badges: " + Diagnostics.summary());
 
             config.mode = "crystal";
             tab = context.computeOnClient(mc -> tabName(mc, self));

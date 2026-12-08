@@ -2,6 +2,15 @@
   "providers": [
     {
       "type": "bitmap",
+      "file": "minecraft:item/diamond.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue10d"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "minecraft:item/nether_star.png",
       "height": 8,
       "ascent": 7,

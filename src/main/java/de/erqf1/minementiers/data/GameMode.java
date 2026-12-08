@@ -18,9 +18,15 @@ public record GameMode(String id, String label, Section section, Set<String> slu
                        char glyph, String texture) {
 
     public static final String OVERALL_SLUG = "@overall";
+    public static final String BEST_SLUG = "@best";
 
     public boolean isOverall() {
         return slugs.contains(OVERALL_SLUG);
+    }
+
+    /** The "Best" mode: the player's highest tier in any kit, shown with that kit's icon. */
+    public boolean isBest() {
+        return slugs.contains(BEST_SLUG);
     }
 
     private static char g(int i) {
@@ -29,6 +35,7 @@ public record GameMode(String id, String label, Section section, Set<String> slu
 
     /** All modes in hotkey order: Modern Practice (1.21) kits with ranked tiers LT5 to HT1. */
     public static final List<GameMode> ALL = List.of(
+            new GameMode("best", "Best", Section.MODERN, Set.of(BEST_SLUG), Set.of(), g(13), "minecraft:item/diamond.png"),
             new GameMode("overall", "Overall", Section.MODERN, Set.of(OVERALL_SLUG), Set.of("nether_star"), g(0), "minecraft:item/nether_star.png"),
             new GameMode("sword", "Sword", Section.MODERN, Set.of("sword"), Set.of("diamond_sword"), g(1), "minecraft:item/diamond_sword.png"),
             new GameMode("mace", "Mace", Section.MODERN, Set.of("macefight", "mace"), Set.of("mace"), g(2), "minecraft:item/mace.png"),
@@ -43,6 +50,16 @@ public record GameMode(String id, String label, Section section, Set<String> slu
             new GameMode("axe", "Axe", Section.MODERN, Set.of("axe"), Set.of("diamond_axe"), g(11), "minecraft:item/diamond_axe.png"),
             new GameMode("shieldless_uhc", "Shieldless UHC", Section.MODERN, Set.of("shieldless_uhc", "shieldless-uhc"), Set.of(), g(12), "minecraft:item/golden_carrot.png")
     );
+
+    /** The kit mode a card belongs to, or {@code null} for kits the mod does not know. */
+    public static GameMode forKit(PlayerStats stats, KitStat kit) {
+        for (GameMode mode : ALL) {
+            if (!mode.isBest() && !mode.isOverall() && stats.find(mode) == kit) {
+                return mode;
+            }
+        }
+        return null;
+    }
 
     public static GameMode byId(String id) {
         for (GameMode mode : ALL) {
