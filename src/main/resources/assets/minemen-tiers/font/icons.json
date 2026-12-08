@@ -1,0 +1,247 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/nether_star.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue100"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/diamond_sword.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue101"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/mace.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue102"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/end_crystal.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue103"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/netherite_spear.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue104"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/chorus_fruit.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue105"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/totem_of_undying.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue106"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/golden_apple.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue107"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/tnt_minecart.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue108"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/netherite_sword.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue109"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/splash_potion.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue10a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/diamond_axe.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue10b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/golden_carrot.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue10c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/iron_sword.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue114"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/splash_potion.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue115"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/lead.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue116"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/lava_bucket.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue117"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/diamond_chestplate.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue118"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:block/blue_terracotta.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue119"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:block/red_wool.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue11a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/fire_charge.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue11b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/rabbit_foot.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue11c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/diamond_sword.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue11d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/diamond_pickaxe.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue11e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/ender_pearl.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue11f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/ender_eye.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue120"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/bow.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue121"
+      ]
+    }
+  ]
+}

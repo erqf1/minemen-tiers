@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "minemen-tiers",
+  "version": "${version}",
+  "name": "Minemen Tiers",
+  "description": "Shows a player's Minemen Club PvP tier (HT3, LT4, ...) with a game mode icon next to their name tag and in the player list. Press F4 to cycle the game mode.",
+  "authors": ["erqf1"],
+  "contact": {
+    "sources": "https://github.com/erqf1/minemen-tiers",
+    "issues": "https://github.com/erqf1/minemen-tiers/issues"
+  },
+  "license": "Apache-2.0",
+  "icon": "assets/minemen-tiers/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["de.erqf1.minementiers.MinemenTiersClient"]
+  },
+  "mixins": [
+    {
+      "config": "minemen-tiers.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
