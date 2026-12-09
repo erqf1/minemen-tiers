@@ -1,0 +1,32 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the jar
+        run: |
+          chmod +x gradlew
+          ./gradlew build -x test --console=plain
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          jar="build/libs/minemen-tiers-$v.jar"
+          test -f "$jar"
+          gh release create "$GITHUB_REF_NAME" "$jar" --title "Minemen Tiers $v" \
+            --notes "Tiers show in every world now: singleplayer, LAN and any server, also for bots and offline-mode players named like a Minemen player. \`onlyOnMinemen\` is off by default (set it to \`true\` for the old behaviour). Fixes a crash on kits without a known icon. Minecraft 1.21.11, Fabric Loader 0.17+, Fabric API."
