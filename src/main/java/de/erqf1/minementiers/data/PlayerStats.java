@@ -52,7 +52,8 @@ public record PlayerStats(KitStat overall, List<KitStat> kits) {
             }
         }
         for (KitStat kit : kits) {
-            if (mode.matchIcons().contains(kit.iconItem())) {
+            // Set.of(...).contains(null) throws, and a card without an <img> has no icon.
+            if (kit.iconItem() != null && mode.matchIcons().contains(kit.iconItem())) {
                 return kit;
             }
         }

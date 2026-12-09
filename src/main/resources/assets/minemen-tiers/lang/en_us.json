@@ -3,5 +3,5 @@
   "key.minemen-tiers.next_mode": "Next game mode",
   "key.minemen-tiers.previous_mode": "Previous game mode",
   "minemen-tiers.mode": "Minemen tier: %s",
-  "minemen-tiers.inactive": " - only shown on Minemen Club"
+  "minemen-tiers.inactive": " - off on this server (onlyOnMinemen in config)"
 }

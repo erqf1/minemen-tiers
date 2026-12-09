@@ -33,7 +33,9 @@ public class MinemenTiersClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         ModConfig config = MinemenTiersClient.config();
-        config.onlyOnMinemen = false; // singleplayer is not Minemen Club
+        // Since 1.4 tiers show in every world by default, singleplayer included.
+        require(!config.onlyOnMinemen, "onlyOnMinemen is off by default");
+        require(TierDisplay.isActive(config), "active in singleplayer without touching the config");
         config.mode = "overall";
 
         // CI renders in software (llvmpipe); an uncapped loading screen can starve world generation.
@@ -98,7 +100,15 @@ public class MinemenTiersClientGameTest implements FabricClientGameTest {
             // Minemen-style name tags: a text display and an armor stand carrying the name ride the player.
             String self_name = context.computeOnClient(mc -> mc.player.getGameProfile().name());
             singleplayer.getServer().runCommand("summon text_display ~ ~2 ~ {Tags:[\"mt\"],billboard:\"center\",text:\"" + self_name + "\"}");
-            singleplayer.getServer().runCommand("ride @e[type=text_display,tag=mt,limit=1] mount " + self_name);
+            // "/ride ... mount <player>" refuses ("Players can't be ridden"); servers mount the tag in code, so do the same.
+            singleplayer.getServer().runOnServer(server -> {
+                net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                for (net.minecraft.world.entity.Entity e : ((net.minecraft.server.level.ServerLevel) player.level()).getAllEntities()) {
+                    if (e instanceof net.minecraft.world.entity.Display.TextDisplay display) {
+                        require(display.startRiding(player, true), "text display mounts the player");
+                    }
+                }
+            });
             singleplayer.getServer().runCommand("summon armor_stand ~ ~ ~ {Tags:[\"mt2\"],Invisible:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"" + self_name + "\"}");
             singleplayer.getServer().runCommand("ride @e[type=armor_stand,tag=mt2,limit=1] mount @e[type=text_display,tag=mt,limit=1]");
             context.waitTicks(10);

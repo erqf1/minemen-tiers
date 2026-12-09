@@ -4,7 +4,6 @@ import com.mojang.authlib.GameProfile;
 import de.erqf1.minementiers.data.GameMode;
 import de.erqf1.minementiers.data.KitStat;
 import de.erqf1.minementiers.data.PlayerStats;
-import de.erqf1.minementiers.data.Section;
 import de.erqf1.minementiers.data.TierService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
@@ -155,19 +154,9 @@ public final class TierDisplay {
             outcome[0] = Diagnostics.Outcome.BAD_NAME;
             return null;
         }
-        // Only online-mode (version 4) UUIDs are real accounts; NPCs and offline players are never looked up,
-        // but a cached entry (for example from a test) is still shown.
-        PlayerStats stats;
-        if (uuid.version() == 4) {
-            stats = service.get(uuid, name, mode.section());
-        } else {
-            stats = cachedStats(service, uuid, mode.section());
-            if (stats == null) {
-                Diagnostics.skipped(name, uuid);
-                outcome[0] = Diagnostics.Outcome.NOT_REAL_PLAYER;
-                return null;
-            }
-        }
+        // Looked up by name, whatever the UUID: offline-mode servers, LAN worlds and bots named like a
+        // Minemen player get a tier too. Unknown names are cached for an hour, so they cost one request.
+        PlayerStats stats = service.get(uuid, name, mode.section());
         if (stats == null) {
             TierService.Entry entry = service.entry(uuid, mode.section());
             outcome[0] = entry == null || entry.state() == TierService.State.LOADING
@@ -202,11 +191,6 @@ public final class TierDisplay {
      */
     public static MutableComponent withIcon(GameMode mode, Component text) {
         return Component.empty().append(icon(mode)).append(text);
-    }
-
-    private static PlayerStats cachedStats(TierService service, UUID uuid, Section section) {
-        TierService.Entry entry = service.entry(uuid, section);
-        return entry == null ? null : entry.stats();
     }
 
     /** The mode icon as one glyph of the bundled bitmap font. White keeps the texture untinted. */

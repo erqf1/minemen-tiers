@@ -59,18 +59,14 @@ public final class TiersCommand {
         GameMode mode = config.currentMode();
 
         source.sendFeedback(Component.literal("Minemen Tiers " + version).withStyle(ChatFormatting.GOLD));
-        source.sendFeedback(line("Server", server == null ? "none (singleplayer/menu)" : server.ip));
+        source.sendFeedback(line("Server", server == null ? "singleplayer" : server.ip));
         source.sendFeedback(line("Active here", TierDisplay.isActive(config) ? "yes"
-                : (config.enabled ? "no, only on servers whose address contains \"minemen\"" : "no, disabled in config")));
+                : (config.enabled ? "no, onlyOnMinemen is on and this server's address has no \"minemen\"" : "no, disabled in config")));
         source.sendFeedback(Component.literal("Mode: ").withStyle(ChatFormatting.GRAY)
                 .append(mode == null ? Component.literal("?") : TierDisplay.withIcon(mode, Component.literal(" " + mode.label()))));
         source.sendFeedback(line("Lookups", service.stats()));
         for (String s : Diagnostics.summary()) {
             source.sendFeedback(Component.literal(s).withStyle(ChatFormatting.GRAY));
-        }
-        List<String> skipped = Diagnostics.skippedNames();
-        if (!skipped.isEmpty()) {
-            source.sendFeedback(line("Skipped (not real players)", String.join(", ", skipped)));
         }
     }
 

@@ -3,5 +3,5 @@
   "key.minemen-tiers.next_mode": "Nächster Spielmodus",
   "key.minemen-tiers.previous_mode": "Vorheriger Spielmodus",
   "minemen-tiers.mode": "Minemen-Tier: %s",
-  "minemen-tiers.inactive": " - wird nur auf Minemen Club angezeigt"
+  "minemen-tiers.inactive": " - auf diesem Server aus (onlyOnMinemen in der Config)"
 }

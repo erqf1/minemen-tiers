@@ -20,8 +20,11 @@ public final class ModConfig {
 
     /** Master switch. */
     public boolean enabled = true;
-    /** Only look players up while connected to a server whose address contains "minemen". */
-    public boolean onlyOnMinemen = true;
+    /**
+     * Only look players up while connected to a server whose address contains "minemen".
+     * Off by default since 1.4: tiers show in every world, singleplayer and LAN included.
+     */
+    public boolean onlyOnMinemen = false;
     public boolean showInNametag = true;
     public boolean showInTabList = true;
     /**
@@ -36,7 +39,7 @@ public final class ModConfig {
     /** Settings format; 0 for files written before 1.2. */
     public int configVersion = 0;
 
-    private static final int CURRENT_VERSION = 2;
+    private static final int CURRENT_VERSION = 3;
 
     private transient Path file;
 
@@ -54,11 +57,15 @@ public final class ModConfig {
             config = new ModConfig();
         }
         config.file = file;
-        if (config.configVersion < CURRENT_VERSION) {
+        if (config.configVersion < 2) {
             // 1.2 adds "Best"; most players have a tier in only one or two kits, so start there.
             config.mode = "best";
-            config.configVersion = CURRENT_VERSION;
         }
+        if (config.configVersion < 3) {
+            // 1.4 shows tiers everywhere; files from before kept the old default "only on Minemen".
+            config.onlyOnMinemen = false;
+        }
+        config.configVersion = CURRENT_VERSION;
         if (config.currentMode() == null) {
             config.mode = "best";
         }

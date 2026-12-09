@@ -1,8 +1,6 @@
 package de.erqf1.minementiers;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -17,8 +15,7 @@ public final class Diagnostics {
     public enum Outcome {
         SHOWN("shown"),
         OFF("turned off in config"),
-        WRONG_SERVER("not on a minemen server"),
-        NOT_REAL_PLAYER("not an online-mode UUID (NPC/fake entry)"),
+        WRONG_SERVER("off on this server (onlyOnMinemen)"),
         BAD_NAME("name is not a Minecraft name"),
         WAITING("lookup queued or running"),
         NO_PAGE("no Minemen page / lookup failed"),
@@ -34,7 +31,6 @@ public final class Diagnostics {
     public enum Place {NAMETAG, ABOVE_HEAD, TAB}
 
     private static final Map<Place, Map<Outcome, AtomicLong>> COUNTS = new EnumMap<>(Place.class);
-    private static final Deque<String> SKIPPED_NAMES = new ArrayDeque<>();
 
     static {
         for (Place place : Place.values()) {
@@ -53,20 +49,6 @@ public final class Diagnostics {
         COUNTS.get(place).get(outcome).incrementAndGet();
     }
 
-    /** Remembers a few names that were skipped as not real players, to spot fake tab entries. */
-    public static void skipped(String name, Object uuid) {
-        String entry = name + " (" + uuid + ")";
-        synchronized (SKIPPED_NAMES) {
-            if (SKIPPED_NAMES.contains(entry)) {
-                return;
-            }
-            SKIPPED_NAMES.addFirst(entry);
-            while (SKIPPED_NAMES.size() > 5) {
-                SKIPPED_NAMES.removeLast();
-            }
-        }
-    }
-
     private static final AtomicLong PASSENGER_WITHOUT_NAME = new AtomicLong();
     private static volatile String passengerSample;
 
@@ -79,12 +61,6 @@ public final class Diagnostics {
     public static String passengerInfo() {
         long n = PASSENGER_WITHOUT_NAME.get();
         return n == 0 ? null : "texts on players without their name: " + n + " (e.g. \"" + passengerSample + "\")";
-    }
-
-    public static List<String> skippedNames() {
-        synchronized (SKIPPED_NAMES) {
-            return new ArrayList<>(SKIPPED_NAMES);
-        }
     }
 
     /** One line per place with every outcome that happened, for example "tab: shown 812, no tier in this mode 40". */
