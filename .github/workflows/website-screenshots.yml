@@ -1,0 +1,48 @@
+name: website screenshots
+
+# Throwaway branch: renders screenshots for mert.win/minemen with the client game test
+# and commits them back to this branch (artifacts are not reachable from where the site is built).
+on:
+  push:
+    branches: [claude/website-screenshots]
+    paths-ignore: ['website-shots/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Client game test with screenshots
+        run: |
+          chmod +x gradlew
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb
+          for attempt in 1 2 3; do
+            if xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest --console=plain; then
+              exit 0
+            fi
+            if ! grep -q "Timeout loading world" build/run/clientGameTest/logs/latest.log; then
+              exit 1
+            fi
+          done
+          exit 1
+      - name: Commit screenshots to this branch
+        if: always()
+        run: |
+          mkdir -p website-shots
+          rm -f website-shots/*
+          cp build/run/clientGameTest/screenshots/*.png website-shots/ 2>/dev/null || true
+          tail -n 400 build/run/clientGameTest/logs/latest.log > website-shots/latest.log 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898231+github-actions[bot]@users.noreply.github.com"
+          git add -A website-shots
+          git commit -m "Website screenshots from run ${{ github.run_id }}" || exit 0
+          git push origin HEAD:${{ github.ref_name }}

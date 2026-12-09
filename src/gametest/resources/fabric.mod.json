@@ -6,9 +6,13 @@
   "license": "Apache-2.0",
   "environment": "client",
   "entrypoints": {
-    "fabric-client-gametest": ["de.erqf1.minementiers.test.MinemenTiersClientGameTest"]
+    "fabric-client-gametest": [
+      "de.erqf1.minementiers.test.WebsiteScreenshots"
+    ]
   },
-  "mixins": ["minemen-tiers-test.mixins.json"],
+  "mixins": [
+    "minemen-tiers-test.mixins.json"
+  ],
   "depends": {
     "minemen-tiers": "*"
   }
