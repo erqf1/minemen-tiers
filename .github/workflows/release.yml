@@ -1,8 +1,9 @@
 name: release
 
+# Publish a release on GitHub (tag v<version>); this builds the jar and attaches it.
 on:
-  push:
-    tags: ['v*']
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -28,5 +29,4 @@ jobs:
           v="${GITHUB_REF_NAME#v}"
           jar="build/libs/minemen-tiers-$v.jar"
           test -f "$jar"
-          gh release create "$GITHUB_REF_NAME" "$jar" --title "Minemen Tiers $v" \
-            --notes "Tiers show in every world now: singleplayer, LAN and any server, also for bots and offline-mode players named like a Minemen player. \`onlyOnMinemen\` is off by default (set it to \`true\` for the old behaviour). Fixes a crash on kits without a known icon. Minecraft 1.21.11, Fabric Loader 0.17+, Fabric API."
+          gh release upload "$GITHUB_REF_NAME" "$jar" --clobber
