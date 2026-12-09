@@ -30,7 +30,19 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q xvfb
-          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --console=plain
+          # Shared runners sometimes stall generating the test world ("Timeout loading world")
+          # before any mod code runs; retry that, but fail on the third attempt.
+          for attempt in 1 2 3; do
+            if xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --console=plain; then
+              exit 0
+            fi
+            if ! grep -q "Timeout loading world" build/run/clientGameTest/logs/latest.log; then
+              echo "Client game test failed for a real reason"
+              exit 1
+            fi
+            echo "World generation timed out on attempt $attempt, retrying"
+          done
+          exit 1
 
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
