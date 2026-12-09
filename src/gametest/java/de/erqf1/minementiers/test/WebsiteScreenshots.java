@@ -125,7 +125,6 @@ public class WebsiteScreenshots implements FabricClientGameTest {
             context.waitTicks(10);
             context.runOnClient(mc -> {
                 mc.gui.getChat().clearMessages(false);
-                mc.gameRenderer.setRenderHand(false);
             });
             context.waitTicks(2);
             context.takeScreenshot("site-nametags");
