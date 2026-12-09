@@ -36,6 +36,13 @@ public class MinemenTiersClientGameTest implements FabricClientGameTest {
         config.onlyOnMinemen = false; // singleplayer is not Minemen Club
         config.mode = "overall";
 
+        // CI renders in software (llvmpipe); an uncapped loading screen can starve world generation.
+        context.runOnClient(mc -> {
+            mc.options.framerateLimit().set(20);
+            mc.options.renderDistance().set(4);
+            mc.options.simulationDistance().set(5);
+        });
+
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             singleplayer.getClientWorld().waitForChunksRender();
 
