@@ -32,7 +32,20 @@ public class WebsiteScreenshots implements FabricClientGameTest {
     }
 
     private static KitStat kit(String slug, String name, String tier) {
-        return new KitStat(slug, name, null, tier, -1, 1500);
+        String icon = switch (slug) {
+            case "crystal_netherrite" -> "end_crystal";
+            case "sword" -> "diamond_sword";
+            case "macefight" -> "mace";
+            case "uhc" -> "golden_apple";
+            case "potion_netherite" -> "netherite_sword";
+            case "axe" -> "diamond_axe";
+            case "smp" -> "shield";
+            case "xbowcart" -> "tnt_minecart";
+            case "diamond_smp" -> "chorus_fruit";
+            case "spear" -> "netherite_spear";
+            default -> "paper";
+        };
+        return new KitStat(slug, name, icon, tier, -1, 1500);
     }
 
     private static KitStat overall(String tier) {
@@ -81,6 +94,7 @@ public class WebsiteScreenshots implements FabricClientGameTest {
             context.waitTicks(40);
             sp.getServer().runCommand("fill -9 100 -4 9 100 14 minecraft:smooth_stone");
             sp.getServer().runCommand("fill -9 100 14 9 103 14 minecraft:stone_bricks");
+            sp.getServer().runCommand("tp " + self + " 0.5 101 0.5 0 6");
             sp.getServer().runCommand("time set 6000");
             sp.getServer().runCommand("weather clear");
             context.waitTicks(20);
@@ -97,8 +111,8 @@ public class WebsiteScreenshots implements FabricClientGameTest {
                     listed.add(new PlayerInfo(profile, false));
                     if (i < 5) {
                         RemotePlayer p = new RemotePlayer(mc.level, profile);
-                        double x = 3.4 - i * 1.7;
-                        double z = 5.5 + (i % 2) * 0.8;
+                        double x = 3.5 - i * 1.5;
+                        double z = 4.2 + (i % 2) * 0.9;
                         p.snapTo(x, 101, z, 180f, 0f);
                         p.setYHeadRot(180f);
                         p.yHeadRotO = 180f;
@@ -109,6 +123,8 @@ public class WebsiteScreenshots implements FabricClientGameTest {
                 }
             });
             context.waitTicks(10);
+            context.runOnClient(mc -> mc.gui.getChat().clearMessages(false));
+            context.waitTicks(2);
             context.takeScreenshot("site-nametags");
 
             context.getInput().holdKey(GLFW.GLFW_KEY_TAB);
@@ -130,6 +146,7 @@ public class WebsiteScreenshots implements FabricClientGameTest {
             UUID key = UUID.nameUUIDFromBytes(("minemen-tiers:" + lookup.toLowerCase(Locale.ROOT)).getBytes(StandardCharsets.UTF_8));
             MinemenTiersClient.service().put(key, Section.MODERN, new PlayerStats(overall("MT2"), List.of(
                     kit("sword", "Sword", "HT2"), kit("macefight", "Mace", "LT3"), kit("uhc", "UHC", "MT4"), kit("axe", "Axe", "LT5"))));
+            context.runOnClient(mc -> mc.gui.getChat().clearMessages(false));
             context.runOnClient(mc -> {
                 try {
                     ClientCommandManager.getActiveDispatcher().execute("minemen-tiers " + lookup,
