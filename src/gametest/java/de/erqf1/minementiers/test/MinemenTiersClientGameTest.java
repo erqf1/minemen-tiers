@@ -105,7 +105,7 @@ public class MinemenTiersClientGameTest implements FabricClientGameTest {
                 net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().get(0);
                 for (net.minecraft.world.entity.Entity e : ((net.minecraft.server.level.ServerLevel) player.level()).getAllEntities()) {
                     if (e instanceof net.minecraft.world.entity.Display.TextDisplay display) {
-                        require(display.startRiding(player, true), "text display mounts the player");
+                        require(display.startRiding(player, true, true), "text display mounts the player");
                     }
                 }
             });
