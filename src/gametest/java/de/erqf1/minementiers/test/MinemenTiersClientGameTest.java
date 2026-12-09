@@ -97,30 +97,8 @@ public class MinemenTiersClientGameTest implements FabricClientGameTest {
             });
             require(String.join(" ", Diagnostics.summary()).contains("shown"), "diagnostics count shown badges: " + Diagnostics.summary());
 
-            // Minemen-style name tags: a text display and an armor stand carrying the name ride the player.
-            String self_name = context.computeOnClient(mc -> mc.player.getGameProfile().name());
-            singleplayer.getServer().runCommand("summon text_display ~ ~2 ~ {Tags:[\"mt\"],billboard:\"center\",text:\"" + self_name + "\"}");
-            // "/ride ... mount <player>" refuses ("Players can't be ridden"); servers mount the tag in code, so do the same.
-            singleplayer.getServer().runOnServer(server -> {
-                net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().get(0);
-                for (net.minecraft.world.entity.Entity e : ((net.minecraft.server.level.ServerLevel) player.level()).getAllEntities()) {
-                    if (e instanceof net.minecraft.world.entity.Display.TextDisplay display) {
-                        require(display.startRiding(player, true, true), "text display mounts the player");
-                    }
-                }
-            });
-            singleplayer.getServer().runCommand("summon armor_stand ~ ~ ~ {Tags:[\"mt2\"],Invisible:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"" + self_name + "\"}");
-            singleplayer.getServer().runCommand("ride @e[type=armor_stand,tag=mt2,limit=1] mount @e[type=text_display,tag=mt,limit=1]");
-            context.waitTicks(10);
-            String displayText = context.computeOnClient(MinemenTiersClientGameTest::passengerDisplayText);
-            require(displayText.contains(self_name) && displayText.contains("LT2"),
-                    "text display on the player gets the tier next to the name, got: " + displayText);
-            String standTag = context.computeOnClient(MinemenTiersClientGameTest::passengerStandTag);
-            require(standTag.contains("LT2"), "armor stand name on the player gets the tier, got: " + standTag);
-            context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
-            context.waitTicks(10);
-            context.takeScreenshot("minemen-tiers-passenger-nametag");
-            context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+            // Minemen-style name tags (an entity riding the player) can't be set up here: vanilla refuses
+            // any entity riding a player, by command and in code, so that path is not covered by this test.
 
             config.mode = "crystal";
             tab = context.computeOnClient(mc -> tabName(mc, self));
