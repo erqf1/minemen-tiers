@@ -111,8 +111,8 @@ public class WebsiteScreenshots implements FabricClientGameTest {
                     listed.add(new PlayerInfo(profile, false));
                     if (i < 5) {
                         RemotePlayer p = new RemotePlayer(mc.level, profile);
-                        double x = 3.5 - i * 1.5;
-                        double z = 4.2 + (i % 2) * 0.9;
+                        double x = 4.7 - i * 2.1;
+                        double z = 6.0;
                         p.snapTo(x, 101, z, 180f, 0f);
                         p.setYHeadRot(180f);
                         p.yHeadRotO = 180f;
@@ -123,7 +123,10 @@ public class WebsiteScreenshots implements FabricClientGameTest {
                 }
             });
             context.waitTicks(10);
-            context.runOnClient(mc -> mc.gui.getChat().clearMessages(false));
+            context.runOnClient(mc -> {
+                mc.gui.getChat().clearMessages(false);
+                mc.gameRenderer.setRenderHand(false);
+            });
             context.waitTicks(2);
             context.takeScreenshot("site-nametags");
 
