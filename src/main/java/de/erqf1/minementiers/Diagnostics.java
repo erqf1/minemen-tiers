@@ -31,7 +31,7 @@ public final class Diagnostics {
         }
     }
 
-    public enum Place {NAMETAG, TAB}
+    public enum Place {NAMETAG, ABOVE_HEAD, TAB}
 
     private static final Map<Place, Map<Outcome, AtomicLong>> COUNTS = new EnumMap<>(Place.class);
     private static final Deque<String> SKIPPED_NAMES = new ArrayDeque<>();
@@ -67,6 +67,20 @@ public final class Diagnostics {
         }
     }
 
+    private static final AtomicLong PASSENGER_WITHOUT_NAME = new AtomicLong();
+    private static volatile String passengerSample;
+
+    /** A text riding a player that does not contain the player's name (not decorated). */
+    public static void passengerWithoutName(String text) {
+        PASSENGER_WITHOUT_NAME.incrementAndGet();
+        passengerSample = text.length() > 60 ? text.substring(0, 60) + "..." : text;
+    }
+
+    public static String passengerInfo() {
+        long n = PASSENGER_WITHOUT_NAME.get();
+        return n == 0 ? null : "texts on players without their name: " + n + " (e.g. \"" + passengerSample + "\")";
+    }
+
     public static List<String> skippedNames() {
         synchronized (SKIPPED_NAMES) {
             return new ArrayList<>(SKIPPED_NAMES);
@@ -77,7 +91,11 @@ public final class Diagnostics {
     public static List<String> summary() {
         List<String> lines = new ArrayList<>();
         for (Place place : Place.values()) {
-            StringBuilder sb = new StringBuilder(place == Place.TAB ? "tab list: " : "name tags: ");
+            StringBuilder sb = new StringBuilder(switch (place) {
+                case NAMETAG -> "name tags: ";
+                case ABOVE_HEAD -> "above head: ";
+                case TAB -> "tab list: ";
+            });
             boolean any = false;
             for (Map.Entry<Outcome, AtomicLong> e : COUNTS.get(place).entrySet()) {
                 long n = e.getValue().get();
@@ -90,6 +108,10 @@ public final class Diagnostics {
                 sb.append("never asked (nothing rendered yet)");
             }
             lines.add(sb.toString());
+        }
+        String passenger = passengerInfo();
+        if (passenger != null) {
+            lines.add(passenger);
         }
         return lines;
     }

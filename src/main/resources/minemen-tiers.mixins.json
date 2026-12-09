@@ -3,8 +3,11 @@
   "package": "de.erqf1.minementiers.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AvatarRendererMixin",
     "EntityRendererMixin",
-    "PlayerTabOverlayMixin"
+    "PlayerTabOverlayMixin",
+    "TextDisplayMixin",
+    "TextDisplayRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

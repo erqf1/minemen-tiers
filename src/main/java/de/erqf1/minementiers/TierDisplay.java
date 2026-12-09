@@ -15,7 +15,9 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Builds the "[icon] HT3" text that goes next to a player name. */
 public final class TierDisplay {
@@ -25,6 +27,13 @@ public final class TierDisplay {
 
     private static final Style PLAIN = Style.EMPTY.withBold(false).withItalic(false).withUnderlined(false)
             .withStrikethrough(false).withObfuscated(false);
+
+    /** Height above the vanilla name tag position for the fallback line, clear of a one- or two-line server tag. */
+    public static final double ABOVE_HEAD_OFFSET = 0.5;
+
+    /** Players whose server name tag got the tier recently (render-time millis), so no second line is drawn. */
+    private static final Map<UUID, Long> DECORATED_VIA_PASSENGER = new ConcurrentHashMap<>();
+    private static final long PASSENGER_GRACE_MS = 1000;
 
     private TierDisplay() {
     }
@@ -74,6 +83,71 @@ public final class TierDisplay {
             out.append(name).append(Component.literal(" ").withStyle(PLAIN)).append(badge);
         }
         return out;
+    }
+
+    /**
+     * Servers such as Minemen Club hide the vanilla name tag by putting an entity on the player
+     * (a text display or an armor stand) that shows its own name line. Vanilla hides a player's name
+     * tag as soon as anything rides it. This decorates that line instead, but only when it actually
+     * contains the player's name, so other passengers (holograms, health bars) stay untouched.
+     */
+    public static Component decoratePassengerText(Component text, net.minecraft.world.entity.player.Player owner) {
+        if (text == null || owner == null) {
+            return text;
+        }
+        GameProfile profile = owner.getGameProfile();
+        if (profile == null || profile.name() == null) {
+            return text;
+        }
+        String plain = text.getString();
+        if (!plain.toLowerCase(Locale.ROOT).contains(profile.name().toLowerCase(Locale.ROOT))) {
+            Diagnostics.passengerWithoutName(plain);
+            return text;
+        }
+        Component decorated = decorate(text, profile, true);
+        if (decorated != text) {
+            DECORATED_VIA_PASSENGER.put(profile.id(), System.currentTimeMillis());
+        }
+        return decorated;
+    }
+
+    /**
+     * The tier alone, for a line above the head of a player whose vanilla name tag is hidden, or
+     * {@code null} when it should not be drawn: invisible, too far, own player, F1, fallback turned off,
+     * or the server's own name tag already carries the tier.
+     */
+    public static Component badgeAboveHead(net.minecraft.world.entity.player.Player player, double distanceToCameraSq) {
+        ModConfig config = MinemenTiersClient.config();
+        TierService service = MinemenTiersClient.service();
+        Minecraft mc = Minecraft.getInstance();
+        if (config == null || service == null || !config.showInNametag || !config.tierAboveHead) {
+            return null;
+        }
+        if (!Minecraft.renderNames() || player == mc.getCameraEntity() || mc.player == null
+                || player.isInvisibleTo(mc.player)) {
+            return null;
+        }
+        double max = player.isDiscrete() ? 32 : 64;
+        if (distanceToCameraSq > max * max) {
+            return null;
+        }
+        GameProfile profile = player.getGameProfile();
+        Long passengerTime = DECORATED_VIA_PASSENGER.get(profile.id());
+        if (passengerTime != null && System.currentTimeMillis() - passengerTime < PASSENGER_GRACE_MS) {
+            return null;
+        }
+        if (!isActive(config)) {
+            Diagnostics.count(Diagnostics.Place.ABOVE_HEAD, Diagnostics.Outcome.WRONG_SERVER);
+            return null;
+        }
+        GameMode mode = config.currentMode();
+        if (mode == null) {
+            return null;
+        }
+        Diagnostics.Outcome[] outcome = {Diagnostics.Outcome.SHOWN};
+        Component badge = badge(service, profile.id(), profile.name(), mode, outcome);
+        Diagnostics.count(Diagnostics.Place.ABOVE_HEAD, outcome[0]);
+        return badge;
     }
 
     static Component badge(TierService service, UUID uuid, String name, GameMode mode, Diagnostics.Outcome[] outcome) {

@@ -24,6 +24,11 @@ public final class ModConfig {
     public boolean onlyOnMinemen = true;
     public boolean showInNametag = true;
     public boolean showInTabList = true;
+    /**
+     * When the server hides the vanilla name tag and its own name tag cannot take the tier,
+     * draw the tier as a small line above the head.
+     */
+    public boolean tierAboveHead = true;
     /** Put the tier in front of the name instead of after it. */
     public boolean prefix = false;
     /** Id of the mode currently shown, see {@link GameMode#ALL}. */

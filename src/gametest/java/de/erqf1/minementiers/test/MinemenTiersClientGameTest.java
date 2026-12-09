@@ -88,6 +88,23 @@ public class MinemenTiersClientGameTest implements FabricClientGameTest {
             });
             require(String.join(" ", Diagnostics.summary()).contains("shown"), "diagnostics count shown badges: " + Diagnostics.summary());
 
+            // Minemen-style name tags: a text display and an armor stand carrying the name ride the player.
+            String self_name = context.computeOnClient(mc -> mc.player.getGameProfile().name());
+            singleplayer.getServer().runCommand("summon text_display ~ ~2 ~ {Tags:[\"mt\"],billboard:\"center\",text:\"" + self_name + "\"}");
+            singleplayer.getServer().runCommand("ride @e[type=text_display,tag=mt,limit=1] mount " + self_name);
+            singleplayer.getServer().runCommand("summon armor_stand ~ ~ ~ {Tags:[\"mt2\"],Invisible:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"" + self_name + "\"}");
+            singleplayer.getServer().runCommand("ride @e[type=armor_stand,tag=mt2,limit=1] mount @e[type=text_display,tag=mt,limit=1]");
+            context.waitTicks(10);
+            String displayText = context.computeOnClient(MinemenTiersClientGameTest::passengerDisplayText);
+            require(displayText.contains(self_name) && displayText.contains("LT2"),
+                    "text display on the player gets the tier next to the name, got: " + displayText);
+            String standTag = context.computeOnClient(MinemenTiersClientGameTest::passengerStandTag);
+            require(standTag.contains("LT2"), "armor stand name on the player gets the tier, got: " + standTag);
+            context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+            context.waitTicks(10);
+            context.takeScreenshot("minemen-tiers-passenger-nametag");
+            context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+
             config.mode = "crystal";
             tab = context.computeOnClient(mc -> tabName(mc, self));
             require(!tab.getString().contains("LT2") && !tab.getString().contains("HT3"),
@@ -105,6 +122,40 @@ public class MinemenTiersClientGameTest implements FabricClientGameTest {
         var renderer = mc.getEntityRenderDispatcher().getRenderer(mc.player);
         Component tag = ((EntityRendererInvoker) renderer).minemenTiersTest$getNameTag(mc.player);
         return tag == null ? Component.empty() : tag;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static String passengerDisplayText(Minecraft mc) {
+        for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof net.minecraft.world.entity.Display.TextDisplay display && display.getRootVehicle() == mc.player) {
+                net.minecraft.client.renderer.entity.EntityRenderer renderer = mc.getEntityRenderDispatcher().getRenderer(display);
+                var state = (net.minecraft.client.renderer.entity.state.TextDisplayEntityRenderState) renderer.createRenderState();
+                renderer.extractRenderState(display, state, 0f);
+                StringBuilder sb = new StringBuilder();
+                if (state.cachedInfo != null) {
+                    for (var line : state.cachedInfo.lines()) {
+                        line.contents().accept((index, style, codePoint) -> {
+                            sb.appendCodePoint(codePoint);
+                            return true;
+                        });
+                        sb.append(" | ");
+                    }
+                }
+                return sb.toString();
+            }
+        }
+        return "(no text display riding the player)";
+    }
+
+    private static String passengerStandTag(Minecraft mc) {
+        for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof net.minecraft.world.entity.decoration.ArmorStand stand && stand.getRootVehicle() == mc.player) {
+                var renderer = mc.getEntityRenderDispatcher().getRenderer(stand);
+                Component tag = ((EntityRendererInvoker) renderer).minemenTiersTest$getNameTag(stand);
+                return tag == null ? "" : tag.getString();
+            }
+        }
+        return "(no armor stand riding the player)";
     }
 
     /** The glyph must use the icon font, the tier text and the name must not. */
